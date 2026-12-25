@@ -51,7 +51,7 @@ class WishListItemView(APIView):
 
         queryset.filter(ready_date__lte=timezone.localdate(), status=None).update(status=Status.READY)
 
-        data = WishlistItemSerializer(queryset, many=True).data
+        data = WishlistItemSerializer(queryset, many=True, context={'request': request}).data
 
         return Response(data, status=status.HTTP_200_OK)
 
@@ -67,7 +67,7 @@ class WishlistItemDetailView(APIView):
 
         queryset = get_object_or_404(WishlistItem, user__id=user_id, id=pk)
 
-        data = WishlistItemSerializer(queryset).data
+        data = WishlistItemSerializer(queryset, context={'request': request}).data
 
         return Response(data, status=status.HTTP_200_OK)
     
@@ -80,14 +80,14 @@ class WishlistItemDetailView(APIView):
         user_id = request.user.id
 
         queryset = get_object_or_404(WishlistItem, user__id=user_id, id=pk)
-        data = WishlistItemSerializer(queryset, data=request.data, partial=True)
+        data = WishlistItemSerializer(queryset, data=request.data, partial=True, context={'request': request})
 
         if not data.is_valid():
             return Response(data=data.errors, status=status.HTTP_400_BAD_REQUEST)
 
         item = data.save()
 
-        new_data = WishlistItemSerializer(item).data
+        new_data = WishlistItemSerializer(item, context={'request': request}).data
 
         return Response(new_data, status=status.HTTP_200_OK)
 
